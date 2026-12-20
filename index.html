@@ -906,7 +906,7 @@
         </div>
       </a>
 
-      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu de navegação" aria-expanded="false">
+      <button class="menu-toggle" id="menu-toggle" aria-controls="nav-links" aria-label="Abrir menu de navegação" aria-expanded="false">
         ☰
       </button>
 
@@ -1128,11 +1128,12 @@
       </div>
 
       <!-- Barra de Filtros -->
-      <div class="filter-bar" role="tablist" aria-label="Filtrar projetos por categoria">
-        <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">Todos os Projetos</button>
-        <button class="filter-btn" data-filter="sustentabilidade" role="tab" aria-selected="false">🌱 Sustentabilidade & GovTech</button>
-        <button class="filter-btn" data-filter="ai" role="tab" aria-selected="false">🧠 IA & GenAI</button>
-        <button class="filter-btn" data-filter="hackathons" role="tab" aria-selected="false">🌌 Maratonas Globais</button>
+      <span id="filter-status" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span>
+      <div class="filter-bar" role="group" aria-label="Filtrar projetos por categoria">
+        <button class="filter-btn active" data-filter="all" aria-pressed="true">Todos os Projetos</button>
+        <button class="filter-btn" data-filter="sustentabilidade" aria-pressed="false">🌱 Sustentabilidade & GovTech</button>
+        <button class="filter-btn" data-filter="ai" aria-pressed="false">🧠 IA & GenAI</button>
+        <button class="filter-btn" data-filter="hackathons" aria-pressed="false">🌌 Maratonas Globais</button>
       </div>
 
       <div class="proj-grid" id="proj-grid">
@@ -1313,19 +1314,24 @@
       const navLinks = document.getElementById('nav-links');
 
       if (menuToggle && navLinks) {
-        menuToggle.addEventListener('click', () => {
-          const isOpen = navLinks.classList.toggle('open');
-          menuToggle.setAttribute('aria-expanded', isOpen);
-          menuToggle.textContent = isOpen ? '✕' : '☰';
-        });
+        function setMenuOpen(open) {
+          navLinks.classList.toggle('open', open);
+          menuToggle.setAttribute('aria-expanded', String(open));
+          menuToggle.setAttribute('aria-label', open ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
+          menuToggle.textContent = open ? '✕' : '☰';
+        }
 
+        menuToggle.addEventListener('click', () => setMenuOpen(!navLinks.classList.contains('open')));
         navLinks.querySelectorAll('a').forEach(link => {
-          link.addEventListener('click', () => {
-            navLinks.classList.remove('open');
-            menuToggle.setAttribute('aria-expanded', 'false');
-            menuToggle.textContent = '☰';
-          });
+          link.addEventListener('click', () => setMenuOpen(false));
         });
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && navLinks.classList.contains('open')) {
+            setMenuOpen(false);
+            menuToggle.focus();
+          }
+        });
+        window.matchMedia('(max-width: 860px)').addEventListener('change', () => setMenuOpen(false));
       }
 
       // Filtro Interativo de Projetos
@@ -1336,22 +1342,26 @@
         btn.addEventListener('click', () => {
           filterBtns.forEach(b => {
             b.classList.remove('active');
-            b.setAttribute('aria-selected', 'false');
+            b.setAttribute('aria-pressed', 'false');
           });
           btn.classList.add('active');
-          btn.setAttribute('aria-selected', 'true');
+          btn.setAttribute('aria-pressed', 'true');
 
           const filter = btn.getAttribute('data-filter');
 
+          let count = 0;
           projCards.forEach(card => {
             const cardCat = card.getAttribute('data-category');
             if (filter === 'all' || cardCat === filter) {
+              count++;
               card.style.display = 'flex';
               card.style.animation = 'fadeIn 0.3s ease';
             } else {
               card.style.display = 'none';
             }
           });
+          document.getElementById('filter-status').textContent =
+            count === 1 ? '1 projeto encontrado' : count + ' projetos encontrados';
         });
       });
 
@@ -1391,7 +1401,7 @@
         });
 
         backToTop.addEventListener('click', () => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
         });
       }
     });

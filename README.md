@@ -72,7 +72,7 @@ Registro contínuo das missões e entregas realizadas no Programa de Embaixadore
   - Suporte a `prefers-reduced-motion` para usuários sensíveis a movimento.
   - Metatags completas Open Graph e Twitter Cards para compartilhamento em redes sociais.
   - Marcação de dados estruturados com Schema.org (JSON-LD) para mecanismos de busca.
-- **Interatividade:** Filtro dinâmico de projetos por categoria, menu mobile acessível, botão flutuante para voltar ao topo e atalho para copiar link do portfólio.
+- **Interatividade:** Filtro por categoria com anúncio da quantidade de projetos, menu móvel que fecha com Esc e devolve o foco ao botão, botão flutuante para voltar ao topo e atalho para copiar link do portfólio.
 - **Ecossistema Google:** Google Gemini (1.5 Pro / Flash), Gemini Canvas, Google AI Pro, Google Workspace.
 
 ---
