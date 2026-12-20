@@ -101,6 +101,7 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 88px;
     }
 
     body {
@@ -843,6 +844,7 @@
     /* Notificação Toast Copiado */
     .copy-toast {
       display: none;
+      overflow-wrap: anywhere;
       font-size: 0.8rem;
       color: #86efac;
       font-weight: 600;
@@ -869,6 +871,8 @@
         display: flex;
       }
       .nav-links {
+        max-height: calc(100dvh - 72px);
+        overflow-y: auto;
         display: none;
         position: absolute;
         top: 72px;
@@ -924,7 +928,7 @@
     </div>
   </header>
 
-  <main id="main-content" class="container">
+  <main tabindex="-1" id="main-content" class="container">
     <!-- Hero Section -->
     <section class="hero">
       <div>
@@ -991,7 +995,7 @@
     </section>
 
     <!-- Missões & Jornada -->
-    <section id="jornada" class="section-wrap">
+    <section tabindex="-1" id="jornada" class="section-wrap">
       <div class="sec-head">
         <span class="sec-tag">Gemini em Missão</span>
         <h2 class="sec-title">Jornada de Aprendizado & Conquistas</h2>
@@ -1069,7 +1073,7 @@
     </section>
 
     <!-- 7 Caminhos -->
-    <section id="caminhos" class="section-wrap">
+    <section tabindex="-1" id="caminhos" class="section-wrap">
       <div class="sec-head">
         <span class="sec-tag">Dimensões & Identidade</span>
         <h2 class="sec-title">Os 7 Caminhos da Guardiã</h2>
@@ -1118,7 +1122,7 @@
     </section>
 
     <!-- Projetos -->
-    <section id="projetos" class="section-wrap">
+    <section tabindex="-1" id="projetos" class="section-wrap">
       <div class="sec-head">
         <span class="sec-tag">Casos & Maratonas</span>
         <h2 class="sec-title">Projetos em Destaque</h2>
@@ -1258,7 +1262,7 @@
     </section>
 
     <!-- Contato -->
-    <section id="contato">
+    <section tabindex="-1" id="contato">
       <div class="contact-box">
         <h2>Vamos construir pontes e trocar ideias?</h2>
         <p>
@@ -1392,15 +1396,19 @@
       // Botão Voltar ao Topo
       const backToTop = document.getElementById('back-to-top');
       if (backToTop) {
-        window.addEventListener('scroll', () => {
+        const updateBackToTop = () => {
           if (window.scrollY > 300) {
             backToTop.classList.add('visible');
           } else {
             backToTop.classList.remove('visible');
           }
-        });
+        };
+        updateBackToTop();
+        window.addEventListener('scroll', updateBackToTop, { passive: true });
+        window.addEventListener('pageshow', updateBackToTop);
 
         backToTop.addEventListener('click', () => {
+          document.querySelector('.brand').focus({ preventScroll: true });
           window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
         });
       }
